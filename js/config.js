@@ -11,7 +11,7 @@
 
 export const CONFIG = {
   societyName: 'Sparkle Realty',
-  collectionNote: 'Please collect the paneer from Sparkle Realty.',
+  collectionNote: 'Please pick up the paneer from the security desk at Sparkle Realty main gate.',
   prices: {
     'Malai Paneer': {
       100: 90,
