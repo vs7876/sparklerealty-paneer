@@ -65,20 +65,19 @@ test('pack prices match the society rate card', () => {
 test('today hides collection windows that have already ended', () => {
   const today = '2026-12-07';
   const at = (hour, minute) => new Date(2026, 11, 7, hour, minute);
-  assert.deepEqual(availableSlots(today, at(9, 30)).map((slot) => slot.label), ['8-10 AM', '1-3 PM', '7-9 PM']);
-  assert.deepEqual(availableSlots(today, at(10, 0)).map((slot) => slot.label), ['1-3 PM', '7-9 PM']);
-  assert.deepEqual(availableSlots(today, at(15, 0)).map((slot) => slot.label), ['7-9 PM']);
-  assert.deepEqual(availableSlots(today, at(21, 0)).map((slot) => slot.label), []);
-  assert.deepEqual(availableSlots('2026-12-08', at(21, 0)).map((slot) => slot.label), ['8-10 AM', '1-3 PM', '7-9 PM']);
+  assert.deepEqual(availableSlots(today, at(8, 30)).map((slot) => slot.label), ['8-9 AM', '7-8 PM']);
+  assert.deepEqual(availableSlots(today, at(9, 0)).map((slot) => slot.label), ['7-8 PM']);
+  assert.deepEqual(availableSlots(today, at(20, 0)).map((slot) => slot.label), []);
+  assert.deepEqual(availableSlots('2026-12-08', at(20, 0)).map((slot) => slot.label), ['8-9 AM', '7-8 PM']);
 });
 
 test('money and phone formatting', () => {
   assert.match(formatInr(200), /200$/);
   assert.match(formatInr(112.5), /112\.50$/);
   assert.equal(formatMobile('9876543210'), '+91 98765 43210');
-  assert.equal(formatTime('08:00'), '8-10 AM');
-  assert.equal(formatTime('13:00'), '1-3 PM');
-  assert.equal(formatTime('19:00'), '7-9 PM');
+  assert.equal(formatTime('08:00'), '8-9 AM');
+  assert.equal(formatTime('13:00'), '1:00 PM');
+  assert.equal(formatTime('19:00'), '7-8 PM');
   assert.equal(formatTime('07:05'), '7:05 AM');
   assert.equal(formatTime('19:30:00'), '7:30 PM');
   assert.equal(formatTime('00:15'), '12:15 AM');
@@ -153,7 +152,7 @@ test('whatsapp message carries the order and opens the configured number', () =>
   assert.match(text, /\*Order placed\* SR-261208-1900/);
   assert.match(text, /Flat: A-1204/);
   assert.match(text, /Qty: 500 g/);
-  assert.match(text, /Please collect the paneer from Sparkle Realty/);
+  assert.match(text, /Please pick up the paneer from the security desk at Sparkle Realty main gate/);
   assert.match(text, /Pay to this UPI/);
   assert.match(text, /Payment is not mandatory Now, it can be done post delivery as well/);
   const url = new URL(whatsappShareUrl(text, config.whatsappNumber));
