@@ -40,6 +40,8 @@ var HEADERS = [
   'Marked as paid'
 ];
 
+var STATUS_HEADERS = ['Delivered', 'Payment confirmed', 'Status updated (IST)'];
+
 function doGet(e) {
   try {
     var params = e && e.parameter ? e.parameter : {};
@@ -66,11 +68,10 @@ function saveOrder(data) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   var existing = 0;
-  var row = 0;
   try {
     var sheet = ensureSheet_();
     existing = countFlatDate_(sheet, order.flat, order.deliveryDate);
-    row = sheet.getLastRow() + 1;
+    var row = sheet.getLastRow() + 1;
     sheet.getRange(row, 1, 1, HEADERS.length).setValues([[
       new Date(),
       order.orderId,
@@ -89,7 +90,6 @@ function saveOrder(data) {
     lock.releaseLock();
   }
   var notification = notifyNewOrder_(order, existing);
-  if (row > 1) writeEmailStatus_(row, notification);
   return json({
     ok: true,
     orderId: order.orderId,
@@ -160,7 +160,40 @@ function ensureSheet_() {
   sheet.getRange('I:I').setNumberFormat('#,##0');
   sheet.getRange('J:J').setNumberFormat('#,##0.00');
   sheet.getRange('K:L').setNumberFormat('@');
+  removeColumnNamed_(sheet, 'Email');
+  ensureStatusColumns_(sheet);
   return sheet;
+}
+
+function removeColumnNamed_(sheet, name) {
+  var last = sheet.getLastColumn();
+  if (last < 1) return;
+  var headers = sheet.getRange(1, 1, 1, last).getValues()[0];
+  for (var col = headers.length; col >= 1; col--) {
+    if (String(headers[col - 1] == null ? '' : headers[col - 1]).trim() === name) {
+      sheet.deleteColumn(col);
+    }
+  }
+}
+
+function ensureStatusColumns_(sheet) {
+  var headers = headerRow_(sheet);
+  var lastCol = headers.length;
+  for (var i = 0; i < STATUS_HEADERS.length; i++) {
+    if (headers.indexOf(STATUS_HEADERS[i]) !== -1) continue;
+    lastCol += 1;
+    sheet.getRange(1, lastCol).setValue(STATUS_HEADERS[i]).setFontWeight('bold');
+    var format = STATUS_HEADERS[i] === 'Status updated (IST)' ? 'yyyy-mm-dd hh:mm' : '@';
+    sheet.getRange(1, lastCol, sheet.getMaxRows(), 1).setNumberFormat(format);
+    headers.push(STATUS_HEADERS[i]);
+  }
+}
+
+function headerRow_(sheet) {
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  return sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function (cell) {
+    return String(cell).trim();
+  });
 }
 
 function lookupFlatDate_(flat, date) {
@@ -247,20 +280,6 @@ function notifyNewOrder_(order, existing) {
     return { status: 'sent', error: '' };
   } catch (err) {
     return { status: 'failed', error: cleanError(err) };
-  }
-}
-
-function writeEmailStatus_(row, notification) {
-  try {
-    var sheet = ensureSheet_();
-    if (String(sheet.getRange(1, 13).getValue()).trim() !== 'Email') {
-      sheet.getRange(1, 13).setValue('Email').setFontWeight('bold');
-    }
-    var text = notification.status;
-    if (notification.error) text += ': ' + notification.error;
-    sheet.getRange(row, 13).setNumberFormat('@').setValue(String(text).slice(0, 500));
-  } catch (err) {
-    // The order row is already saved. The Email column is only a record of the alert.
   }
 }
 

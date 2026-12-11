@@ -39,7 +39,7 @@ export const CONFIG = {
   },
   upiId: '8050018618@ptsbi',
   payeeName: 'Sparkle Realty Paneer',
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbw5IZoHN5NQu18AQn11fSi72j9L5fi1fTbZAJ3mboADtyGS7uyvEL1LvqgB-8NZ0KL-fA/exec',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzyzLuCN1tkf0ONkGcwBKna7y5CBYqKI8m1JDKWNV5sDoRF4EjbNhrOGLG1gWgQM9k6zg/exec',
   whatsappNumber: '8050018618',
   whatsappGroupName: 'PannerOrdersRecord',
   whatsappGroupUrl: 'https://chat.whatsapp.com/JPKZZSMDGr0DNulQhNcja5',
