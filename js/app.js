@@ -347,15 +347,19 @@ function fillSummary(order) {
   }
 }
 
-function showSuccess(order, url, opened) {
+function showSuccess(order, url, opened, saved) {
   form.hidden = true;
   setup.hidden = true;
   success.hidden = false;
   successId.textContent = `Order number ${order.orderId}`;
   const recipient = orderWhatsApp();
-  successLead.textContent = opened
+  let lead = opened
     ? `Order ${order.orderId} is placed. WhatsApp is open with these details for ${recipient}. Press send.`
     : `Order ${order.orderId} is placed.`;
+  if (saved && (saved.notification === 'failed' || saved.notification === 'skipped')) {
+    lead += ` The alert email was not sent. ${saved.notificationError || ''}`.trim();
+  }
+  successLead.textContent = lead;
   whatsappLink.href = url;
   whatsappLink.textContent = `Send details to ${recipient}`;
   whatsappLink.hidden = opened;
@@ -535,10 +539,10 @@ form.addEventListener('submit', async (event) => {
   submitButton.textContent = 'Saving order…';
 
   try {
-    await savePromise;
+    const saved = await savePromise;
     rememberContact(built.order);
     clearDuplicatePrompt();
-    showSuccess(built.order, url, Boolean(popup));
+    showSuccess(built.order, url, Boolean(popup), saved);
   } catch (error) {
     try {
       if (popup && !popup.closed) popup.close();

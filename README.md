@@ -30,6 +30,18 @@ Opening that URL in a browser should show `{"ok":true,"service":"sparkle-realty-
 
 Each order is one row on the **Orders** tab: time in IST, order id, delivery date and time, name, mobile, flat, paneer, grams, amount, UPI ID, and whether the resident marked it as paid. If an older script is already deployed, deploy a new version so the sheet no longer expects a rate per kilogram.
 
+After the row is saved, the script emails the order. The addresses start as `gentlemenpaneeremaildl@googlegroups.com` and `gs7876.bksc@gmail.com`, set in `NOTIFY.to` at the top of `Code.gs`. Saving this file does not send mail. In Apps Script, choose the function `authorizeEmail`, run it once, and allow sending email. Then choose **Deploy → Manage deployments**, edit the current web app, and select **New version**. A new deployment creates a different URL, and the page keeps calling the old one, which saves the order and sends no email. Opening the `/exec` URL should show `"mail":true`. The resident still sees the order as placed if the email cannot be sent. The **Orders** tab then shows the result in the Email column.
+
+The first saved order adds a **Settings** tab. Edit a cell there to change the mail without another deploy:
+
+- `notifyEmail` — one address, or several separated by commas
+- `notifyEnabled` — `Yes` or `No`
+- `notifySubject` — the start of the subject line
+- `fromName` — the name shown on the email
+- `societyName` and `collectionNote` — lines included in the email
+
+A filled Settings cell is used instead of the matching value in `NOTIFY`.
+
 ## 3. Publish on GitHub Pages
 
 The files in this repository are the site. No build step is required.

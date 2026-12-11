@@ -8,6 +8,11 @@
 // whatsappNumber     Mobile number that receives each order on WhatsApp.
 // whatsappGroupName  Kept for reference. Orders are sent to whatsappNumber.
 // whatsappGroupUrl   Optional invite link: https://chat.whatsapp.com/...
+//
+// Order email is sent by the Google Sheet script, not by this page.
+// Change the address in NOTIFY.to at the top of google-apps-script/Code.gs,
+// or on the Settings tab key notifyEmail. Current addresses:
+// gentlemenpaneeremaildl@googlegroups.com and gs7876.bksc@gmail.com
 
 export const CONFIG = {
   societyName: 'Sparkle Realty',
@@ -34,7 +39,7 @@ export const CONFIG = {
   },
   upiId: '8050018618@ptsbi',
   payeeName: 'Sparkle Realty Paneer',
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyhLhDQvuy2lpHDZt0b87eqIpE_LR9jsGka9zT0zJVj9n7kbNbaZRbTK8MF2fv8tCl_mg/exec',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbw5IZoHN5NQu18AQn11fSi72j9L5fi1fTbZAJ3mboADtyGS7uyvEL1LvqgB-8NZ0KL-fA/exec',
   whatsappNumber: '8050018618',
   whatsappGroupName: 'PannerOrdersRecord',
   whatsappGroupUrl: 'https://chat.whatsapp.com/JPKZZSMDGr0DNulQhNcja5',
