@@ -45,6 +45,7 @@ test('pack prices match the society rate card', () => {
     300: 260,
     400: 340,
     500: 420,
+    750: 630,
     1000: 840,
   });
   assert.deepEqual(CONFIG.prices['Low Fat Paneer'], {
@@ -54,11 +55,14 @@ test('pack prices match the society rate card', () => {
     300: 280,
     400: 370,
     500: 460,
+    750: 690,
     1000: 920,
   });
   assert.equal(packPrice(CONFIG, 'Malai Paneer', 150), null);
+  assert.equal(packPrice(CONFIG, 'Malai Paneer', 750), 630);
   assert.equal(packPrice(CONFIG, 'Malai Paneer', 1000), 840);
   assert.equal(packPrice(CONFIG, 'Low Fat Paneer', 150), null);
+  assert.equal(packPrice(CONFIG, 'Low Fat Paneer', 750), 690);
   assert.equal(packPrice(CONFIG, 'Low Fat Paneer', 1000), 920);
 });
 
@@ -111,6 +115,15 @@ test('today is allowed and yesterday is not', () => {
   assert.equal(today.ok, true);
   assert.equal(yesterday.ok, false);
   assert.match(yesterday.errors.deliveryDate, /today or a later date/);
+});
+
+test('flat numbers can include letters and symbols', () => {
+  for (const flat of ['D102', 'd-102', '#D102', 'A/1204', 'Block 2 · 12']) {
+    const result = buildOrder({ ...validInput, flat }, config, '2026-12-07', 0);
+    assert.equal(result.ok, true, flat);
+    assert.equal(result.order.flat, flat);
+  }
+  assert.equal(buildOrder({ ...validInput, flat: '   ' }, config, '2026-12-07', 0).ok, false);
 });
 
 test('empty orders report every missing field', () => {
